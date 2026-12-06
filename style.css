@@ -173,7 +173,7 @@ body { background: #f2f5f6; }
   color: var(--navy);
   text-decoration: none;
 }
-.solidcraft-grid a:first-child { border-right: 1px solid var(--line); }
+.solidcraft-grid a:nth-child(odd):not(.solidcraft-grid__wide) { border-right: 1px solid var(--line); }
 .solidcraft-grid a:hover, .solidcraft-grid a:focus-visible { background: #f2f9f8; }
 .solidcraft-grid strong { font-size: .85rem; line-height: 1.3; }
 .solidcraft-grid small { font-size: .72rem; line-height: 1.3; color: var(--muted); }
@@ -308,7 +308,7 @@ body { background: #f2f5f6; }
   .destination-card h3 { font-size: 1.45rem; }
   .notes-cta { margin-top: 8px; }
   .solidcraft-grid { grid-template-columns: 1fr; }
-  .solidcraft-grid a:first-child { border-right: none; }
+  .solidcraft-grid a:nth-child(odd):not(.solidcraft-grid__wide) { border-right: none; }
   .solidcraft-grid .solidcraft-grid__wide { grid-column: auto; }
   .destination-card__art { min-height: 175px; }
   .notes-preview { transform: scale(.66) rotate(-1deg); }
