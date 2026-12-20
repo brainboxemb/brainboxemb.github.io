@@ -1,0 +1,42 @@
+name: SEO validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate central sitemap and homepage
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          base = 'https://brainboxemb.github.io/'
+          ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+          expected = {base + p for p in ('sitemap-home.xml', 'notes/sitemap.xml', 'lib.py.cad.cbpf/sitemap.xml', '2026-011-04.cad.cbpf.catalog/sitemap.xml')}
+          index = ET.parse('sitemap.xml').getroot()
+          assert index.tag == ns + 'sitemapindex'
+          entries = [e.text for e in index.findall(ns + 'sitemap/' + ns + 'loc')]
+          assert len(entries) == len(expected) and set(entries) == expected
+          home = ET.parse('sitemap-home.xml').getroot()
+          assert home.tag == ns + 'urlset'
+          assert [e.text for e in home.findall(ns + 'url/' + ns + 'loc')] == [base]
+          assert 'Sitemap: ' + base + 'sitemap.xml' in Path('robots.txt').read_text().splitlines()
+          class Head(HTMLParser):
+              canonical = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical.append(a.get('href'))
+                  if tag == 'meta' and a.get('name', '').lower() == 'robots':
+                      assert 'noindex' not in a.get('content', '').lower()
+          p = Head()
+          p.feed(Path('index.html').read_text())
+          assert p.canonical == [base]
+          PY
