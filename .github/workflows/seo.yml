@@ -40,3 +40,5 @@ jobs:
           p.feed(Path('index.html').read_text())
           assert p.canonical == [base]
           PY
+      - name: Verify currently deployed sitemap endpoints over HTTPS
+        run: python .github/scripts/check_live_sitemaps.py
